@@ -1,0 +1,125 @@
+#include <iostream>
+#include <vector>
+#include <memory> // For smart pointers
+using namespace std;
+
+// Abstract Base Class (Abstraction)
+class Animal {
+protected:
+    string name;
+    int age;
+
+public:
+    // Constructor
+    Animal(const string& n, int a) : name(n), age(a) {
+        cout << "Animal Constructor called for " << name << endl;
+    }
+
+    // Pure Virtual Destructor for abstract class
+    virtual ~Animal() {
+        cout << "Animal Destructor called for " << name << endl;
+    }
+
+    // Pure virtual function (enforces overriding in derived classes)
+    virtual void speak() = 0;
+
+    // Virtual function (optional to override)
+    virtual void info() {
+        cout << "Animal Info -> Name: " << this->name << ", Age: " << this->age << endl;
+    }
+};
+
+// Derived Class 1
+class Lion : public Animal {
+    int prideSize;
+
+public:
+    Lion(const string& n, int a, int ps) : Animal(n, a), prideSize(ps) {
+        cout << "Lion Constructor called for " << name << endl;
+    }
+
+    ~Lion() override {
+        cout << "Lion Destructor called for " << name << endl;
+    }
+
+    // Overriding pure virtual function
+    void speak() override {
+        cout << name << " roars! (Pride Size: " << prideSize << ")" << endl;
+    }
+
+    // Overriding virtual function
+    void info() override {
+        cout << "Lion Info -> Name: " << this->name
+             << ", Age: " << this->age
+             << ", Pride Size: " << this->prideSize << endl;
+    }
+};
+
+// Derived Class 2
+class Elephant : public Animal {
+    double trunkLength;
+
+public:
+    Elephant(const string& n, int a, double tl) : Animal(n, a), trunkLength(tl) {
+        cout << "Elephant Constructor called for " << name << endl;
+    }
+
+    ~Elephant() override {
+        cout << "Elephant Destructor called for " << name << endl;
+    }
+
+    void speak() override {
+        cout << name << " trumpets! (Trunk Length: " << trunkLength << " meters)" << endl;
+    }
+
+    void info() override {
+        cout << "Elephant Info -> Name: " << this->name
+             << ", Age: " << this->age
+             << ", Trunk Length: " << this->trunkLength << " meters" << endl;
+    }
+};
+
+// Derived Class 3
+class Parrot : public Animal {
+    string color;
+
+public:
+    Parrot(const string& n, int a, const string& c) : Animal(n, a), color(c) {
+        cout << "Parrot Constructor called for " << name << endl;
+    }
+
+    ~Parrot() override {
+        cout << "Parrot Destructor called for " << name << endl;
+    }
+
+    void speak() override {
+        cout << name << " says: Hello! (Color: " << color << ")" << endl;
+    }
+
+    void info() override {
+        cout << "Parrot Info -> Name: " << this->name
+             << ", Age: " << this->age
+             << ", Color: " << this->color << endl;
+    }
+};
+
+int main() {
+    cout << "=== Welcome to the Zoo Management System ===" << endl;
+
+    // Using polymorphism with smart pointers (RAII)
+    vector<unique_ptr<Animal>> zoo;
+
+    zoo.push_back(make_unique<Lion>("Leo", 5, 10));
+    zoo.push_back(make_unique<Elephant>("Ella", 8, 2.5));
+    zoo.push_back(make_unique<Parrot>("Polly", 2, "Green"));
+
+    cout << "\n=== Animal Details ===" << endl;
+    for (const auto& animal : zoo) {
+        animal->info();   // Virtual function
+        animal->speak();  // Pure virtual overridden function
+        cout << endl;
+    }
+
+    cout << "=== End of Program: Destructors will be called automatically ===" << endl;
+    return 0;
+}
